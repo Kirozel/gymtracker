@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GymTracker">
+<meta name="theme-color" content="#111111">
+<title>GymTracker — Kirozel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#2a5c1f;--g-lt:#d6edcc;--g-pale:#eef7e8;
+  --k:#111;--w:#fff;--g1:#f5f5f3;--g2:#e8e8e4;--g3:#b0b0a8;--g4:#6b6b62;
+  --b-lt:#e3f0fb;--b:#1a4d80;
+  --y:#fffbe6;--am:#a0720a;
+  --r-lt:#fdeaea;--r:#b91c1c;
+  --rad:14px;--rad-s:8px;
+  --sbot:env(safe-area-inset-bottom,0px);
+  --stop:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--g1);font-family:'DM Sans',sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;background:var(--w)}
+.safe-top{height:var(--stop);background:var(--k);flex-shrink:0}
+.hdr{background:var(--k);padding:13px 16px 11px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-title{font-size:17px;font-weight:600;color:var(--w);letter-spacing:-.3px}
+.hdr-wk{display:flex;align-items:center;gap:8px}
+.wbtn{width:30px;height:30px;border-radius:50%;border:1.5px solid #444;background:none;color:var(--w);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wlbl{font-family:'DM Mono',monospace;font-size:12px;color:#aaa;min-width:60px;text-align:center}
+.stabs{display:flex;background:var(--k);border-bottom:1px solid #222;padding:0 8px;overflow-x:auto;flex-shrink:0}
+.stabs::-webkit-scrollbar{display:none}
+.stab{flex-shrink:0;padding:8px 10px 9px;font-size:11px;font-weight:500;color:#555;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.stab.on{color:var(--w);border-bottom-color:#4caf50}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 11px 20px}
+.ex-card{background:var(--w);border:1px solid var(--g2);border-radius:var(--rad);margin-bottom:9px;overflow:hidden}
+.ex-hd{background:var(--g1);padding:9px 12px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--g2)}
+.ex-code{min-width:28px;height:28px;background:var(--g);color:var(--w);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:'DM Mono',monospace;flex-shrink:0}
+.ex-nm{flex:1;font-size:13px;font-weight:500;color:var(--k);line-height:1.3}
+.ex-bd{padding:10px 12px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.pill{font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px}
+.pg{background:var(--g-pale);color:var(--g)}
+.pb{background:var(--b-lt);color:var(--b)}
+.pgr{background:var(--g2);color:var(--g4)}
+.pw-row{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.pw-lbl{font-size:12px;color:var(--g4);min-width:64px}
+.stepper{display:flex;align-items:center;border:1px solid var(--g2);border-radius:var(--rad-s);overflow:hidden;height:36px}
+.stpbtn{width:36px;height:36px;border:none;background:var(--g1);color:var(--k);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stpval{width:54px;text-align:center;font-size:15px;font-weight:600;font-family:'DM Mono',monospace;border:none;border-left:1px solid var(--g2);border-right:1px solid var(--g2);background:var(--w);color:var(--k);padding:0;outline:none;-moz-appearance:textfield}
+.stpval::-webkit-inner-spin-button,.stpval::-webkit-outer-spin-button{-webkit-appearance:none}
+.stpunit{font-size:11px;color:var(--g3);padding:0 6px 0 4px}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}
+.sbox{border:1px solid var(--g2);border-radius:var(--rad-s);overflow:hidden;transition:border-color .15s}
+.sbox.ok{border-color:#4caf50}
+.sbox.miss{border-color:#ef5350}
+.slbl{background:var(--g1);font-size:10px;font-weight:500;text-align:center;padding:3px 0;color:var(--g4)}
+.sinp{width:100%;text-align:center;font-size:18px;font-weight:600;font-family:'DM Mono',monospace;border:none;background:var(--w);color:var(--k);padding:6px 0;outline:none;-moz-appearance:textfield}
+.sinp::-webkit-inner-spin-button,.sinp::-webkit-outer-spin-button{-webkit-appearance:none}
+.sbox.ok .sinp{background:#f0fbee;color:#2a5c1f}
+.sbox.miss .sinp{background:#fef2f2;color:#b91c1c}
+.hint{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:var(--rad-s);font-size:12px;font-weight:500;margin-bottom:8px}
+.hint-up{background:var(--g-pale);color:var(--g)}
+.hint-keep{background:var(--y);color:var(--am)}
+.cmt{width:100%;border:1px solid var(--g2);border-radius:var(--rad-s);padding:7px 10px;font-size:13px;color:var(--k);background:var(--w);resize:none;outline:none;font-family:'DM Sans',sans-serif;line-height:1.5}
+.cmt:focus{border-color:var(--g)}
+.bnav{display:flex;background:var(--w);border-top:1px solid var(--g2);padding-bottom:var(--sbot);flex-shrink:0}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 7px;cursor:pointer;color:var(--g3);font-size:10px;font-weight:500;transition:color .15s}
+.bni.on{color:var(--g)}
+.bni-ic{font-size:21px;line-height:1}
+.sc{display:none}.sc.on{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.pscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:11px}
+.pcrd{background:var(--w);border:1px solid var(--g2);border-radius:var(--rad);margin-bottom:9px;overflow:hidden}
+.pchd{background:var(--g1);padding:9px 12px;border-bottom:1px solid var(--g2)}
+.pcnm{font-size:11px;font-weight:600;color:var(--k);text-transform:uppercase;letter-spacing:.4px}
+.exprog{padding:8px 12px;border-bottom:1px solid var(--g2)}
+.exprog:last-child{border-bottom:none}
+.epnm{font-size:12px;font-weight:500;color:var(--k);margin-bottom:5px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:34px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;background:var(--g2)}
+.bar.has{background:var(--g)}
+.blbl{font-size:9px;color:var(--g3);font-family:'DM Mono',monospace}
+.empty{padding:48px 20px;text-align:center;color:var(--g3);font-size:13px;line-height:1.8}
+.gscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px}
+.gsec{margin-bottom:12px;border:1px solid var(--g2);border-radius:var(--rad);overflow:hidden}
+.gstitle{padding:10px 13px;font-size:13px;font-weight:600;color:var(--w)}
+.gsbody{padding:11px 13px;font-size:13px;line-height:1.7;color:var(--k)}
+.rrow{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--g2)}
+.rrow:last-child{border-bottom:none}
+.rdot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="safe-top"></div>
+
+  <!-- SEANCES -->
+  <div id="sc-s" class="sc on">
+    <div class="hdr">
+      <div class="hdr-title">GymTracker</div>
+      <div class="hdr-wk">
+        <button class="wbtn" onclick="chgW(-1)">&#8249;</button>
+        <div class="wlbl" id="wlbl">Semaine 1</div>
+        <button class="wbtn" onclick="chgW(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="stabs" id="stabs"></div>
+    <div class="scroll" id="exlist"></div>
+  </div>
+
+  <!-- PROGRESSION -->
+  <div id="sc-p" class="sc">
+    <div class="hdr"><div class="hdr-title">Progression</div></div>
+    <div class="pscroll" id="proglist"></div>
+  </div>
+
+  <!-- GUIDE -->
+  <div id="sc-g" class="sc">
+    <div class="hdr"><div class="hdr-title">Guide</div></div>
+    <div class="gscroll">
+      <div class="gsec">
+        <div class="gstitle" style="background:#1a3a10">&#128137; Surcharge progressive</div>
+        <div class="gsbody">
+          <div class="rrow"><div class="rdot" style="background:#4caf50"></div><div><strong>Toutes les reps r&#233;ussies</strong> &#8594; augmente le poids (+1&#8211;2,5 kg) la semaine suivante</div></div>
+          <div class="rrow"><div class="rdot" style="background:#f59e0b"></div><div><strong>Pas toutes les reps</strong> &#8594; garde le poids, progresse les reps d&#8217;abord<br><span style="color:#888;font-size:12px">Ex&nbsp;: 10/9/9 &#8594; vise 10/10/9 puis 10/10/10</span></div></div>
+          <div class="rrow"><div class="rdot" style="background:#ef5350"></div><div><strong>Beaucoup rat&#233;es</strong> &#8594; r&#233;duis l&#233;g&#232;rement le poids</div></div>
+        </div>
+      </div>
+      <div class="gsec">
+        <div class="gstitle" style="background:#1a2a4a">&#128290; Lire le tempo (ex&nbsp;: 2111)</div>
+        <div class="gsbody">
+          <div class="rrow"><div class="rdot" style="background:#378add"></div><div><strong>2</strong> — descente (excentrique)</div></div>
+          <div class="rrow"><div class="rdot" style="background:#378add"></div><div><strong>1</strong> — pause en bas</div></div>
+          <div class="rrow"><div class="rdot" style="background:#378add"></div><div><strong>1</strong> — mont&#233;e (concentrique)</div></div>
+          <div class="rrow"><div class="rdot" style="background:#378add"></div><div><strong>1</strong> — pause en haut</div></div>
+        </div>
+      </div>
+      <div class="gsec">
+        <div class="gstitle" style="background:#3a1a10">&#127919; RPE cible</div>
+        <div class="gsbody">Vise <strong>7&#8211;8&nbsp;/&nbsp;10</strong>&nbsp;: difficile mais avec encore 2 reps en r&#233;serve. Trop facile &#8594; monte le poids.</div>
+      </div>
+      <div class="gsec">
+        <div class="gstitle" style="background:#2a1a4a">&#9889; Supersets (S&#233;ance 4)</div>
+        <div class="gsbody">Possible d&#8217;encha&#238;ner des exercices antagonistes sans repos entre eux&nbsp;: Dos/Pecs ou Biceps/Tric&#233;ps. Repos apr&#232;s le duo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bnav">
+    <div class="bni on" id="nav-s" onclick="showSc('s')"><div class="bni-ic">&#127947;</div>S&#233;ances</div>
+    <div class="bni" id="nav-p" onclick="showSc('p')"><div class="bni-ic">&#128200;</div>Progression</div>
+    <div class="bni" id="nav-g" onclick="showSc('g')"><div class="bni-ic">&#128218;</div>Guide</div>
+  </div>
+</div>
+
+<script>
+const S=[
+  {n:"Push",day:"Lundi",sub:"Pectoraux / Épaules / Triceps",ex:[
+    {c:"A",n:"Développé pectoraux machine convergente",s:3,r:10,t:"2111",p:"2 min"},
+    {c:"B",n:"Développé incliné haltères",s:3,r:10,t:"2010",p:"2 min"},
+    {c:"C",n:"Développé militaire machine",s:3,r:10,t:"2010",p:"2 min"},
+    {c:"D",n:"Élévations latérales haltères",s:3,r:15,t:"2010",p:"1 min"},
+    {c:"E",n:"Triceps poulie corde",s:3,r:12,t:"2011",p:"2 min"},
+    {c:"F",n:"Skullcrushers haltères banc incliné",s:3,r:10,t:"2111",p:"2 min"},
+  ]},
+  {n:"Pull",day:"Mardi",sub:"Dorsaux / Biceps / Arrière épaule",ex:[
+    {c:"A",n:"Tirage vertical unilatéral machine",s:3,r:12,t:"2110",p:"2 min"},
+    {c:"B",n:"Tirage horizontal prise neutre serrée",s:3,r:12,t:"2110",p:"2 min"},
+    {c:"C",n:"Rowing allongé haltères",s:3,r:10,t:"2010",p:"2 min"},
+    {c:"D",n:"Curl barre debout",s:3,r:10,t:"2111",p:"1 min 30"},
+    {c:"E",n:"Stretch curl poulie",s:3,r:12,t:"2111",p:"1 min 30"},
+    {c:"F",n:"Oiseau au pec deck",s:3,r:15,t:"2111",p:"1 min"},
+  ]},
+  {n:"Jambes 1",day:"Mercredi",sub:"Pas de focus particulier",ex:[
+    {c:"A",n:"Presse à cuisses",s:3,r:10,t:"2010",p:"2 min"},
+    {c:"B",n:"Soulevé de terre roumain haltères",s:3,r:12,t:"2010",p:"2 min"},
+    {c:"C",n:"Leg curl",s:3,r:12,t:"2111",p:"2 min"},
+    {c:"D",n:"Leg extension",s:3,r:12,t:"2111",p:"2 min"},
+    {c:"E",n:"Mollets assis machine",s:3,r:12,t:"3111",p:"1 min 30"},
+    {c:"F",n:"Crunch poulie",s:3,r:15,t:"2111",p:"1 min"},
+  ]},
+  {n:"Haut du corps",day:"Vendredi",sub:"Supersets antagonistes possibles",ex:[
+    {c:"A",n:"Développé couché haltères",s:3,r:10,t:"2011",p:"3 min"},
+    {c:"B",n:"Développé incliné smith machine",s:3,r:10,t:"2010",p:"3 min"},
+    {c:"C",n:"Tractions pronation lestées",s:3,r:8,t:"2010",p:"3 min"},
+    {c:"D",n:"Rowing barre",s:3,r:8,t:"2010",p:"3 min"},
+    {c:"E",n:"Élévations latérales poulie",s:3,r:15,t:"2111",p:"1 min"},
+    {c:"F",n:"Triceps poulie unilatéral",s:3,r:12,t:"2111",p:"1 min"},
+    {c:"G",n:"Curl marteau",s:3,r:12,t:"2011",p:"2 min"},
+  ]},
+  {n:"Jambes 2",day:"Samedi",sub:"",ex:[
+    {c:"A",n:"Mollets debout unilatéral",s:3,r:15,t:"3111",p:"1 min"},
+    {c:"B",n:"Fentes bulgares haltères",s:3,r:10,t:"2010",p:"2 min"},
+    {c:"C",n:"Hip thrust barre",s:3,r:8,t:"2011",p:"2 min"},
+    {c:"D",n:"Squat smith machine",s:3,r:8,t:"2111",p:"2 min"},
+    {c:"E",n:"Leg extension",s:3,r:15,t:"3111",p:"1 min 30"},
+    {c:"F",n:"Leg curl assis",s:3,r:12,t:"2111",p:"1 min 30"},
+    {c:"G",n:"Relevés de genoux chaise romaine",s:3,r:15,t:"2010",p:"1 min"},
+  ]},
+];
+
+let DB={},cs=0,cw=1;
+function k(s,w,e,f){return s+'_'+w+'_'+e+'_'+f}
+function g(key,def){return DB[key]!==undefined?DB[key]:def}
+function sv(key,val){DB[key]=val;save()}
+function save(){try{localStorage.setItem('gt3',JSON.stringify(DB))}catch(e){}}
+
+function showSc(id){
+  ['s','p','g'].forEach(x=>{
+    document.getElementById('sc-'+x).classList.toggle('on',x===id);
+    document.getElementById('nav-'+x).classList.toggle('on',x===id);
+  });
+  if(id==='p')renderProg();
+}
+
+function chgW(d){
+  cw=Math.min(12,Math.max(1,cw+d));
+  document.getElementById('wlbl').textContent='Semaine '+cw;
+  renderEx();
+}
+
+function showSeance(idx){
+  cs=idx;
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('on',i===idx));
+  renderEx();
+}
+
+function hint(s,w,ei){
+  const ex=S[s].ex[ei];
+  const n=ex.s;
+  const vals=Array.from({length:n},(_,i)=>parseInt(g(k(s,w,ei,'s'+(i+1)),''))).filter(v=>!isNaN(v));
+  if(!vals.length)return'';
+  const allOk=vals.length===n&&vals.every(v=>v>=ex.r);
+  const allFill=vals.length===n;
+  if(allOk)return'<div class="hint hint-up">&#128994; Monte le poids la semaine prochaine !</div>';
+  if(allFill)return'<div class="hint hint-keep">&#128992; Progresse les reps en gardant ce poids</div>';
+  return'';
+}
+
+function serCls(v,r){return v===''?'':parseInt(v)>=r?'ok':'miss'}
+
+function renderEx(){
+  const seance=S[cs];
+  document.getElementById('stabs').innerHTML=S.map((s,i)=>`<div class="stab${i===cs?' on':''}" onclick="showSeance(${i})">${s.day}<br><span style="font-size:10px;opacity:.7">${s.n}</span></div>`).join('');
+
+  let html=seance.sub?`<div style="padding:8px 12px 4px;font-size:11px;color:var(--g4);font-weight:500;text-transform:uppercase;letter-spacing:.4px">${seance.sub}</div>`:'';
+  seance.ex.forEach((ex,ei)=>{
+    const pw=g(k(cs,cw,ei,'pw'),'');
+    const ser=Array.from({length:ex.s},(_,i)=>g(k(cs,cw,ei,'s'+(i+1)),''));
+    const cmt=g(k(cs,cw,ei,'cmt'),'');
+    const serBoxes=Array.from({length:ex.s},(_,i)=>`
+      <div class="sbox ${serCls(ser[i],ex.r)}" id="sb_${cs}_${cw}_${ei}_${i+1}">
+        <div class="slbl">SÉRIE ${i+1}</div>
+        <input class="sinp" type="number" min="0" max="99" value="${ser[i]}" placeholder="${ex.r}" oninput="chgSer(${cs},${cw},${ei},${i+1},this.value)">
+      </div>`).join('');
+    html+=`<div class="ex-card">
+      <div class="ex-hd">
+        <div class="ex-code">${ex.c}</div>
+        <div class="ex-nm">${ex.n}</div>
+      </div>
+      <div class="ex-bd">
+        <div class="pills">
+          <span class="pill pg">${ex.s} × ${ex.r} reps</span>
+          <span class="pill pb">tempo ${ex.t}</span>
+          <span class="pill pgr">&#128336; ${ex.p}</span>
+        </div>
+        <div class="pw-row">
+          <div class="pw-lbl">Poids (kg)</div>
+          <div class="stepper">
+            <button class="stpbtn" onclick="adjP(${cs},${cw},${ei},-2.5)">&#8722;</button>
+            <input class="stpval" id="pw_${cs}_${cw}_${ei}" type="number" step="0.5" min="0" value="${pw}" placeholder="0" oninput="sv(k(${cs},${cw},${ei},'pw'),this.value)">
+            <span class="stpunit">kg</span>
+            <button class="stpbtn" onclick="adjP(${cs},${cw},${ei},2.5)">+</button>
+          </div>
+        </div>
+        <div class="sg">${serBoxes}</div>
+        ${hint(cs,cw,ei)}
+        <textarea class="cmt" rows="2" placeholder="Commentaire (RPE, sensations…)" oninput="sv(k(${cs},${cw},${ei},'cmt'),this.value)">${cmt}</textarea>
+      </div>
+    </div>`;
+  });
+  document.getElementById('exlist').innerHTML=html;
+}
+
+function adjP(s,w,ei,d){
+  const el=document.getElementById('pw_'+s+'_'+w+'_'+ei);
+  const v=Math.max(0,Math.round((parseFloat(el.value||0)+d)*2)/2);
+  el.value=v;sv(k(s,w,ei,'pw'),v);
+}
+
+function chgSer(s,w,ei,n,v){
+  sv(k(s,w,ei,'s'+n),v);
+  const ex=S[s].ex[ei];
+  const box=document.getElementById('sb_'+s+'_'+w+'_'+ei+'_'+n);
+  if(box)box.className='sbox '+(v===''?'':parseInt(v)>=ex.r?'ok':'miss');
+  const card=box&&box.closest('.ex-card');
+  if(card){
+    const old=card.querySelector('.hint');
+    const h=hint(s,w,ei);
+    if(old)old.outerHTML=h||'';
+    else if(h){const ta=card.querySelector('textarea');if(ta)ta.insertAdjacentHTML('beforebegin',h);}
+  }
+}
+
+function renderProg(){
+  let html='';
+  S.forEach((seance,si)=>{
+    let rows='';
+    seance.ex.forEach((ex,ei)=>{
+      const vols=[];
+      for(let w=1;w<=12;w++){
+        const pw=parseFloat(g(k(si,w,ei,'pw'),0))||0;
+        const tot=Array.from({length:ex.s},(_,i)=>{const v=parseInt(g(k(si,w,ei,'s'+(i+1)),'0')||0);return isNaN(v)?0:v}).reduce((a,b)=>a+b,0);
+        vols.push(Math.round(pw*tot));
+      }
+      if(!vols.some(v=>v>0))return;
+      const mx=Math.max(...vols,1);
+      const bars=vols.map((v,i)=>`<div class="bw"><div class="bar${v>0?' has':''}" style="height:${v>0?Math.max(3,Math.round(v/mx*32)):2}px"></div><div class="blbl">S${i+1}</div></div>`).join('');
+      rows+=`<div class="exprog"><div class="epnm">${ex.c} — ${ex.n}</div><div class="bars">${bars}</div></div>`;
+    });
+    if(rows)html+=`<div class="pcrd"><div class="pchd"><div class="pcnm">${seance.day} — ${seance.n}</div></div>${rows}</div>`;
+  });
+  document.getElementById('proglist').innerHTML=html||'<div class="empty">&#128200;<br>Saisis tes séances<br>pour voir ta progression ici</div>';
+}
+
+try{const r=localStorage.getItem('gt3');if(r)DB=JSON.parse(r)}catch(e){}
+renderEx();
+</script>
+</body>
+</html>
